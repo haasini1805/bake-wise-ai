@@ -200,9 +200,9 @@ function money(v){var s=Math.abs(v).toFixed(2);return(v<0?'-':'')+'₹'+Number(s
 function calc(){
 var ing=0;document.querySelectorAll('#ings .ing').forEach(function(r){var v=r.querySelectorAll('input');var used=parseFloat(v[1].value)||0,pq=parseFloat(v[2].value)||0,pp=parseFloat(v[3].value)||0;if(pq>0)ing+=used/pq*pp});
 var waste=ing*n('waste')/100,labour=n('labour'),elec=n('elec'),pack=n('pack'),deco=n('deco');
-var cost=ing+waste+labour+elec+pack+deco,sell=n('sell'),pl=sell-cost,margin=sell>0?pl/sell*100:0,t=Math.min(n('target'),90)/100;
-var rec=cost/(1-t);
-S={cost:cost,sell:sell,pl:pl,margin:margin,rec:rec,t:t*100,labour:labour,ing:ing,
+var cost=ing+waste+labour+elec+pack+deco,sell=n('sell'),pl=sell-cost,margin=sell>0?pl/sell*100:0,t=Math.min(Math.max(n('target'),0),90)/100;
+var rec=cost/(1-t),markup=cost>0?pl/cost*100:0;
+S={cost:cost,sell:sell,pl:pl,margin:margin,markup:markup,rec:rec,t:t*100,labour:labour,ing:ing,
 items:[["Ingredients",ing],["Wastage",waste],["Labour",labour],["Gas / electricity",elec],["Packaging",pack],["Decoration",deco]]};
 var name=$('pname').value||'your product';
 $('subtitle').textContent='Results for '+name+'. These update as you change the form above.';
@@ -210,7 +210,7 @@ $('rCost').textContent=money(cost);$('rItem').textContent=money(cost);$('rSell')
 $('rPL').textContent=money(pl);$('rPLlabel').textContent=pl<0?'Loss per item':'Profit per item';
 $('rPLbox').className='stat '+(pl<0?'loss':'gain');
 $('rRec').textContent=money(rec);$('rRecLabel').textContent='Recommended price for a '+S.t.toFixed(0)+'% margin';
-$('verdict').innerHTML=pl<0?'<b>You are losing '+money(-pl)+' on each item</b> (margin '+margin.toFixed(1)+'%). Your price does not cover your costs. Margin is the share of the selling price you keep as profit.':'<b>You earn '+money(pl)+' on each item</b> (margin '+margin.toFixed(1)+'%). '+(rec>sell?'To reach your '+S.t.toFixed(0)+'% target, price at '+money(rec)+'.':'You are at or above your target margin.');
+$('verdict').innerHTML=pl<0?'<b>You are losing '+money(-pl)+' on each item</b> (margin '+margin.toFixed(1)+'%, markup '+markup.toFixed(1)+'%). Your price does not cover your costs. Margin is the share of the selling price you keep as profit.':'<b>You earn '+money(pl)+' on each item</b> (margin '+margin.toFixed(1)+'%, markup '+markup.toFixed(1)+'%). '+(rec>sell?'To reach your '+S.t.toFixed(0)+'% target, price at '+money(rec)+'.':'You are at or above your target margin.');
 var mx=Math.max.apply(null,S.items.map(function(x){return x[1]}))||1;
 $('bars').innerHTML=S.items.map(function(x){return '<div class="bar"><span>'+x[0]+'</span><div><i style="width:'+(x[1]/mx*100)+'%"></i></div><b>'+money(x[1])+'</b></div>'}).join('');
 }
@@ -218,14 +218,58 @@ $('bars').innerHTML=S.items.map(function(x){return '<div class="bar"><span>'+x[0
 calc();
 
 function add(t,who){var d=document.createElement('div');d.className='m '+who;d.textContent=t;$('msgs').appendChild(d);$('msgs').scrollTop=1e5}
-function reply(q){q=q.toLowerCase();var big=S.items.slice().sort(function(a,b){return b[1]-a[1]})[0];
-if(/margin|markup/.test(q))return 'Margin is profit as a share of the selling price. Markup is profit as a share of your cost. A '+S.t.toFixed(0)+'% margin needs a '+(S.t/(100-S.t)*100).toFixed(1)+'% markup on cost. Your current margin is '+S.margin.toFixed(1)+'%.';
-if(/recommend|price|charge|sell/.test(q))return 'To earn a '+S.t.toFixed(0)+'% margin on a cost of '+money(S.cost)+', charge about '+money(S.rec)+'. Your current price is '+money(S.sell)+'.';
-if(/loss|losing|profit|why/.test(q))return S.pl<0?'At '+money(S.sell)+' you lose '+money(-S.pl)+' per item because your total cost is '+money(S.cost)+'. Your price is below your cost, so every sale adds to the loss.':'You make '+money(S.pl)+' per item, a margin of '+S.margin.toFixed(1)+'%.';
-if(/biggest|expense|labour|reduce|cut|lower|save/.test(q))return 'Your biggest expense is '+big[0].toLowerCase()+' at '+money(big[1])+', about '+(big[1]/S.cost*100).toFixed(0)+'% of total cost. Try baking several cakes per oven session, prepping ingredients ahead and using one simple signature design.';
-if(/wastage|waste/.test(q))return 'Wastage is the part of your ingredients lost to spills, trimming and mistakes. Adding 3 to 7% to ingredient cost keeps your price honest. Weigh scraps for a week to find your real number.';
-if(/cost|total/.test(q))return 'Your total production cost is '+money(S.cost)+'. See the cost analysis section for the breakdown.';
-return 'I can help with margin vs markup, your recommended price, why you are making a loss, your biggest expense and ways to cut costs. Try one of the suggestions below.'}
+function p1(v){return v.toFixed(1)+'%'}
+function metrics(price){var pl=price-S.cost;return{pl:pl,mg:price>0?pl/price*100:0,mk:S.cost>0?pl/S.cost*100:0}}
+function roundUp5(v){return Math.ceil(v/5-1e-9)*5}
+function reply(q){
+var raw=q.toLowerCase().replace(/,/g,'');
+if(!(S.cost>0))return 'I need your ingredient prices and other costs first. Fill in the Recipe input section and I will do the calculations.';
+var big=S.items.slice().sort(function(a,b){return b[1]-a[1]})[0];
+var rest=raw;
+var pctM=rest.match(/(\d+(?:\.\d+)?)\s*(?:%|percent|per cent)/);if(pctM)rest=rest.replace(pctM[0],' ');
+var qtyM=rest.match(/(\d+)\s*(?:x\s*)?(?:cakes?|cupcakes?|pieces?|pcs|items?|orders?|units?|boxes|loaves|packs?|dozen)/);if(qtyM)rest=rest.replace(qtyM[0],' ');
+var priceM=rest.match(/(?:₹|rs\.?|rupees?|at|for|@|price|priced)\s*(\d+(?:\.\d+)?)/)||rest.match(/(\d+(?:\.\d+)?)\s*(?:rs|rupees?)\b/);
+var price=priceM?parseFloat(priceM[1]):null;
+if(price===null){var bare=rest.match(/\d+(?:\.\d+)?/);if(bare&&/price|sell|sold|profit|margin|markup|loss/.test(raw)&&!pctM)price=parseFloat(bare[0])}
+var qty=qtyM?parseFloat(qtyM[1])*(/dozen/.test(qtyM[0])?12:1):null;
+var wantMarkup=/markup|mark-up|mark up/.test(raw),wantMargin=/margin/.test(raw);
+var pct=pctM?parseFloat(pctM[1]):null;
+/* 1. price needed for a given margin or markup */
+if(pct!==null&&price===null&&(wantMarkup||wantMargin||/price|charge|sell|profit|earn|make|need/.test(raw))){
+if(wantMarkup&&!wantMargin||(!wantMargin&&/markup/.test(raw))){
+var pr=S.cost*(1+pct/100),m=metrics(pr);
+return 'For a '+p1(pct)+' markup on a cost of '+money(S.cost)+', charge '+money(pr)+'.\nProfit per item: '+money(m.pl)+'\nEquivalent margin: '+p1(m.mg)+'\nPractical rounded price: '+money(roundUp5(pr))+'.'}
+if(pct>=100)return 'A margin of '+p1(pct)+' is not possible, because profit can never be 100% or more of the selling price. Choose a margin below 100%.';
+var pm=S.cost/(1-pct/100),mm=metrics(pm);
+return 'For a '+p1(pct)+' margin on a cost of '+money(S.cost)+', charge '+money(pm)+'.\nProfit per item: '+money(mm.pl)+'\nEquivalent markup: '+p1(mm.mk)+'\nPractical rounded price: '+money(roundUp5(pm))+' ('+p1(metrics(roundUp5(pm)).mg)+' margin).'}
+/* 2. results at a given selling price, optionally for a quantity */
+if(price!==null&&/profit|margin|markup|loss|sell|sold|price|earn|make/.test(raw)){
+var a=metrics(price);
+var out='At '+money(price)+' with a cost of '+money(S.cost)+':\n'+(a.pl<0?'Loss per item: '+money(-a.pl):'Profit per item: '+money(a.pl))+'\nMargin: '+p1(a.mg)+'\nMarkup: '+p1(a.mk);
+if(qty)out+='\nFor '+qty+' items: cost '+money(S.cost*qty)+', sales '+money(price*qty)+', '+(a.pl<0?'loss ':'profit ')+money(Math.abs(a.pl*qty))+'.';
+if(a.pl<0)out+='\nThis price is below your cost. Your break-even price is '+money(S.cost)+'.';
+else if(S.rec>price)out+='\nTo reach your '+S.t.toFixed(0)+'% target margin you would need '+money(S.rec)+'.';
+return out}
+/* 3. quantity questions at the current price */
+if(qty&&/profit|earn|make|cost|total|sell|loss/.test(raw)){
+var c=metrics(S.sell);
+return 'For '+qty+' items at your current price of '+money(S.sell)+':\nTotal cost: '+money(S.cost*qty)+'\nTotal sales: '+money(S.sell*qty)+'\n'+(c.pl<0?'Total loss: '+money(-c.pl*qty):'Total profit: '+money(c.pl*qty))+'\nAt the recommended '+money(S.rec)+', profit would be '+money((S.rec-S.cost)*qty)+'.'}
+/* 4. break-even */
+if(/break.?even|no profit no loss|cover my cost/.test(raw))return 'Your break-even price is '+money(S.cost)+', the point where you neither gain nor lose. Anything above it is profit. Your current price is '+money(S.sell)+'.';
+/* 5. margin vs markup, with your own numbers */
+if(/margin|markup|mark-up|mark up/.test(raw)){
+var cur=metrics(S.sell);
+return 'Margin is profit as a share of the selling price. Markup is profit as a share of your cost.\nYour current price '+money(S.sell)+' gives a margin of '+p1(cur.mg)+' and a markup of '+p1(cur.mk)+'.\nYour '+S.t.toFixed(0)+'% target margin equals a '+p1(S.t/(100-S.t)*100)+' markup, which means charging '+money(S.rec)+'.\nTip: you can ask "price for 30% margin" or "price for 50% markup".'}
+/* 6. recommended price */
+if(/recommend|charge|should i sell|what price|selling price|how much/.test(raw)||(/price/.test(raw)&&!/cost/.test(raw)))return 'To earn a '+S.t.toFixed(0)+'% margin on a cost of '+money(S.cost)+', charge about '+money(S.rec)+' (a practical price is '+money(roundUp5(S.rec))+'). Your current price is '+money(S.sell)+'.';
+/* 7. loss or profit */
+if(/loss|losing|profit|why|earn/.test(raw))return S.pl<0?'At '+money(S.sell)+' you lose '+money(-S.pl)+' per item because your total cost is '+money(S.cost)+'. Your margin is '+p1(S.margin)+' and your markup is '+p1(S.markup)+'. Every sale adds to the loss until you price above '+money(S.cost)+'.':'You make '+money(S.pl)+' per item, a margin of '+p1(S.margin)+' and a markup of '+p1(S.markup)+'.';
+/* 8. cost reduction */
+if(/biggest|expense|reduce|cut|lower|save|cheaper/.test(raw))return 'Your biggest expense is '+big[0].toLowerCase()+' at '+money(big[1])+', about '+(big[1]/S.cost*100).toFixed(0)+'% of total cost. Try baking several cakes per oven session, prepping ingredients ahead and using one simple signature design.';
+if(/wastage|waste/.test(raw))return 'Wastage is the part of your ingredients lost to spills, trimming and mistakes. Adding 3 to 7% to ingredient cost keeps your price honest. Weigh scraps for a week to find your real number.';
+/* 9. cost breakdown */
+if(/breakdown|cost|total|labour|labor|ingredient|packaging/.test(raw))return 'Your total production cost is '+money(S.cost)+':\n'+S.items.map(function(x){return x[0]+': '+money(x[1])+' ('+(x[1]/S.cost*100).toFixed(0)+'%)'}).join('\n');
+return 'I can calculate your cost, break-even price, profit, margin and markup. Try: "price for 30% margin", "price for 50% markup", "profit if I sell at 700", or "profit on 20 cakes".'}
 function ask(q){q=q.trim();if(!q)return;add(q,'me');setTimeout(function(){add(reply(q),'bot')},350);$('q').value=''}
 add('Hi, I’m Bake Wise. Ask me anything about costing and pricing for your bakes.','bot');
 ['Why am I making a loss?','What should I charge?','Margin vs markup?','How can I cut costs?'].forEach(function(t){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.onclick=function(){ask(t)};$('chips').appendChild(b)});
