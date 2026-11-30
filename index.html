@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bake Wise – AI Pricing and Profit Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#f3faf4;--line:#dcebdf;--green:#2f8f5b;--green-d:#1f6b42;--tint:#e3f4e8;--ink:#17261d;--mute:#5b6e62;--red:#c0392b;--redbg:#fdeceb;--card:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#fff;--soft:#f3faf4;--line:#dcebdf;--ink:#17261d}}
+:root[data-theme="dark"]{--bg:#fff;--soft:#f3faf4;--ink:#17261d}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,sans-serif;line-height:1.1;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4vw,40px)}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:84px 0}
+.lead{color:var(--mute);max-width:56ch;margin-top:12px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font:800 21px 'Bricolage Grotesque',sans-serif;display:flex;align-items:center;gap:8px}
+.logo i{width:28px;height:28px;border-radius:9px;background:var(--green);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.links{display:flex;gap:6px;align-items:center}
+.links a{padding:8px 12px;border-radius:999px;font-weight:500;color:var(--mute)}
+.links a:hover{background:var(--tint);color:var(--green-d)}
+.btn{display:inline-block;border:0;cursor:pointer;font:600 16px Figtree,sans-serif;padding:13px 24px;border-radius:999px;background:var(--green);color:#fff;transition:background .15s,transform .15s}
+.btn:hover{background:var(--green-d)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--tint);color:var(--green-d)}
+.btn.ghost:hover{background:#d2ecda}
+.links .btn{padding:9px 18px;color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8fd1a8;outline-offset:2px}
+#home{padding:72px 0 88px;background:linear-gradient(180deg,var(--soft),var(--bg))}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+h1{font-size:clamp(40px,6.2vw,68px);font-weight:800}
+.hero .lead{font-size:18px;margin:18px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.receipt{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 18px 40px -22px rgba(31,107,66,.35);transform:rotate(1.5deg)}
+.receipt h3{font-size:18px;margin-bottom:14px}
+.receipt .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);color:var(--mute)}
+.receipt .row b{color:var(--ink);font-weight:600}
+.receipt .neg b{color:var(--red)}
+.receipt .tot{margin-top:16px;background:var(--tint);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline}
+.receipt .tot b{font:800 28px 'Bricolage Grotesque',sans-serif;color:var(--green-d)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.alt{background:var(--soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+input{font:400 16px Figtree,sans-serif;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%;min-width:0}
+input:focus{border-color:var(--green)}
+.ing{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 36px;gap:10px;margin-bottom:10px;align-items:end}
+.ing .head{font-size:13px;color:var(--mute);font-weight:500}
+.x{height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;border-radius:10px}
+.x:hover{background:var(--redbg);color:var(--red)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sub{font:700 18px 'Bricolage Grotesque',sans-serif;margin:26px 0 12px}
+.note{font-size:14px;color:var(--mute);margin:4px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:32px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.stat span{font-size:14px;color:var(--mute)}
+.stat b{display:block;font:800 32px 'Bricolage Grotesque',sans-serif;margin-top:4px}
+.stat.loss{background:var(--redbg);border-color:#f3c9c5}.stat.loss b{color:var(--red)}
+.stat.gain{background:var(--tint)}.stat.gain b{color:var(--green-d)}
+.stat.rec{background:var(--green);border-color:var(--green)}.stat.rec span,.stat.rec b{color:#fff}
+.verdict{margin-top:22px;padding:18px 22px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.bars{margin-top:22px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:130px 1fr 80px;gap:12px;align-items:center;font-size:14px}
+.bar div{height:12px;border-radius:99px;background:var(--tint);overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.chat{max-width:760px;margin:32px auto 0;padding:0;overflow:hidden}
+.msgs{height:340px;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:12px;background:var(--soft)}
+.m{max-width:82%;padding:11px 15px;border-radius:16px;white-space:pre-line}
+.m.bot{background:#fff;border:1px solid var(--line);border-top-left-radius:4px}
+.m.me{background:var(--green);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font:500 14px Figtree,sans-serif;cursor:pointer;color:var(--green-d)}
+.chip:hover{background:var(--tint)}
+.send{display:flex;gap:10px;padding:14px 22px 22px}
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}
+.about .card h3{font-size:20px;margin-bottom:8px}
+.about .card p{color:var(--mute)}
+.ico{width:44px;height:44px;border-radius:13px;background:var(--tint);display:grid;place-items:center;font-size:22px;margin-bottom:16px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:14px;text-align:center}
+@media (max-width:860px){
+.hero,.grid2,.about{grid-template-columns:1fr}
+.receipt{transform:none}
+section{padding:60px 0}
+.links a:not(.btn){display:none}
+.ing{grid-template-columns:1fr 1fr;padding:14px;border:1px solid var(--line);border-radius:14px}
+.ing .head{display:none}
+.ing .x{grid-column:span 2;height:36px}
+.three{grid-template-columns:1fr}
+.bar{grid-template-columns:100px 1fr 70px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<a class="logo" href="#home"><i>🧁</i>Bake Wise</a>
+<div class="links"><a href="#home">Home</a><a href="#recipe">Recipe input</a><a href="#analysis">Cost analysis</a><a href="#assistant">AI assistant</a><a href="#about">About</a><a class="btn" href="#recipe">Get started</a></div>
+</nav></div></header>
+
+<main>
+<section id="home"><div class="wrap hero">
+<div>
+<h1>Know Your Costs. Price With Confidence.</h1>
+<p class="lead">Bake Wise is your AI pricing and profit assistant. Enter what goes into a cake, and see what it really costs, whether you are making money, and what to charge.</p>
+<div class="cta"><a class="btn" href="#recipe">Get started</a><a class="btn ghost" href="#analysis">See a sample result</a></div>
+</div>
+<div class="receipt" aria-label="Sample costing for a 1 kg chocolate cake">
+<h3>1 kg Chocolate Cake</h3>
+<div class="row"><span>Production cost</span><b>₹653.38</b></div>
+<div class="row"><span>Current selling price</span><b>₹500.00</b></div>
+<div class="row neg"><span>Loss per cake</span><b>-₹153.38</b></div>
+<div class="tot"><span>Recommended price</span><b>₹816.72</b></div>
+</div>
+</div></section>
+
+<section id="recipe"><div class="wrap">
+<h2>Recipe input</h2>
+<p class="lead">Add each ingredient with the amount you use and what you paid for the pack. Use the same unit (g, ml or pieces) for both quantities in a row. The sample ingredients below are for illustration only, so replace them with your own prices.</p>
+<div class="card" style="margin-top:32px">
+<div class="field" style="max-width:420px"><label for="pname">Product name</label><input id="pname" value="1 kg Chocolate Cake"></div>
+<div class="sub">Ingredients</div>
+<div class="ing"><span class="head">Ingredient</span><span class="head">Quantity used</span><span class="head">Purchase quantity</span><span class="head">Purchase price (₹)</span><span></span></div>
+<div id="ings"></div>
+<button class="btn ghost" id="add" type="button">Add ingredient</button>
+<div class="sub">Other costs per product (₹)</div>
+<div class="three" style="margin-bottom:14px">
+<div class="field"><label for="labour">Labour</label><input id="labour" type="number" min="0" value="300"></div>
+<div class="field"><label for="elec">Electricity / gas</label><input id="elec" type="number" min="0" value="25"></div>
+<div class="field"><label for="pack">Packaging</label><input id="pack" type="number" min="0" value="40"></div>
+</div>
+<div class="three">
+<div class="field"><label for="deco">Decoration</label><input id="deco" type="number" min="0" value="60"></div>
+<div class="field"><label for="waste">Wastage (% of ingredients)</label><input id="waste" type="number" min="0" value="5"></div>
+<div class="field"><label for="sell">Current selling price (₹)</label><input id="sell" type="number" min="0" value="500"></div>
+</div>
+<div class="field" style="max-width:300px;margin-top:14px"><label for="target">Target profit margin (%)</label><input id="target" type="number" min="1" max="90" value="20"></div>
+<div style="margin-top:26px"><a class="btn" href="#analysis" id="calc">Calculate costs</a></div>
+</div>
+</div></section>
+
+<section id="analysis" class="alt"><div class="wrap">
+<h2>Cost analysis</h2>
+<p class="lead" id="subtitle">Results for 1 kg Chocolate Cake. These update as you change the form above.</p>
+<div class="stats">
+<div class="stat"><span>Total production cost</span><b id="rCost">₹653.38</b></div>
+<div class="stat"><span>Cost per item</span><b id="rItem">₹653.38</b></div>
+<div class="stat"><span>Current selling price</span><b id="rSell">₹500.00</b></div>
+<div class="stat loss" id="rPLbox"><span id="rPLlabel">Loss per item</span><b id="rPL">-₹153.38</b></div>
+<div class="stat rec"><span id="rRecLabel">Recommended selling price</span><b id="rRec">₹816.72</b></div>
+</div>
+<div class="verdict" id="verdict"></div>
+<div class="card bars" id="bars" style="margin-top:22px"></div>
+</div></section>
+
+<section id="assistant"><div class="wrap">
+<h2>AI assistant</h2>
+<p class="lead">Ask a question about costing, margins or pricing. The assistant uses the figures from your analysis above.</p>
+<div class="card chat">
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<form class="send" id="cform" onsubmit="return false">
+<input id="q" placeholder="Ask about your pricing…" aria-label="Your question" autocomplete="off">
+<button class="btn" type="submit" id="go">Send</button>
+</form>
+</div>
+</div></section>
+
+<section id="about" class="alt"><div class="wrap">
+<h2>About Bake Wise</h2>
+<p class="lead">Many home bakers set prices by guessing or copying a neighbour, and quietly lose money on every order. Bake Wise shows the real numbers in plain language.</p>
+<div class="about">
+<div class="card"><div class="ico">🧾</div><h3>See the full cost</h3><p>Ingredients, wastage, your time, gas, packaging and decoration all count. Bake Wise adds them up so nothing is missed.</p></div>
+<div class="card"><div class="ico">📈</div><h3>Price for profit</h3><p>Get a recommended price based on the margin you want, and learn the difference between margin and markup.</p></div>
+<div class="card"><div class="ico">💬</div><h3>Ask in plain words</h3><p>The AI assistant explains terms and suggests practical ways to lower costs or raise prices without losing customers.</p></div>
+</div>
+</div></section>
+</main>
+<footer>Bake Wise – AI Pricing and Profit Assistant</footer>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var sample=[["Flour",500,1000,50],["Sugar",400,1000,45],["Cocoa powder",100,250,150],["Butter",150,500,280],["Eggs",4,12,72],["Baking powder",10,100,25],["Milk",100,500,20]];
+function row(d){var r=document.createElement('div');r.className='ing';
+var f=[["Ingredient","text",d[0]],["Quantity used","number",d[1]],["Purchase quantity","number",d[2]],["Purchase price","number",d[3]]];
+f.forEach(function(x){var i=document.createElement('input');i.type=x[1];i.value=x[2];i.setAttribute('aria-label',x[0]);if(x[1]=='number')i.min=0;i.addEventListener('input',calc);r.appendChild(i)});
+var b=document.createElement('button');b.type='button';b.className='x';b.textContent='×';b.setAttribute('aria-label','Remove ingredient');b.onclick=function(){r.remove();calc()};r.appendChild(b);$('ings').appendChild(r)}
+sample.forEach(row);
+$('add').onclick=function(){row(["",0,1,0])};
+var S={};
+function n(id){return parseFloat($(id).value)||0}
+function money(v){var s=Math.abs(v).toFixed(2);return(v<0?'-':'')+'₹'+Number(s).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function calc(){
+var ing=0;document.querySelectorAll('#ings .ing').forEach(function(r){var v=r.querySelectorAll('input');var used=parseFloat(v[1].value)||0,pq=parseFloat(v[2].value)||0,pp=parseFloat(v[3].value)||0;if(pq>0)ing+=used/pq*pp});
+var waste=ing*n('waste')/100,labour=n('labour'),elec=n('elec'),pack=n('pack'),deco=n('deco');
+var cost=ing+waste+labour+elec+pack+deco,sell=n('sell'),pl=sell-cost,margin=sell>0?pl/sell*100:0,t=Math.min(n('target'),90)/100;
+var rec=cost/(1-t);
+S={cost:cost,sell:sell,pl:pl,margin:margin,rec:rec,t:t*100,labour:labour,ing:ing,
+items:[["Ingredients",ing],["Wastage",waste],["Labour",labour],["Gas / electricity",elec],["Packaging",pack],["Decoration",deco]]};
+var name=$('pname').value||'your product';
+$('subtitle').textContent='Results for '+name+'. These update as you change the form above.';
+$('rCost').textContent=money(cost);$('rItem').textContent=money(cost);$('rSell').textContent=money(sell);
+$('rPL').textContent=money(pl);$('rPLlabel').textContent=pl<0?'Loss per item':'Profit per item';
+$('rPLbox').className='stat '+(pl<0?'loss':'gain');
+$('rRec').textContent=money(rec);$('rRecLabel').textContent='Recommended price for a '+S.t.toFixed(0)+'% margin';
+$('verdict').innerHTML=pl<0?'<b>You are losing '+money(-pl)+' on each item</b> (margin '+margin.toFixed(1)+'%). Your price does not cover your costs. Margin is the share of the selling price you keep as profit.':'<b>You earn '+money(pl)+' on each item</b> (margin '+margin.toFixed(1)+'%). '+(rec>sell?'To reach your '+S.t.toFixed(0)+'% target, price at '+money(rec)+'.':'You are at or above your target margin.');
+var mx=Math.max.apply(null,S.items.map(function(x){return x[1]}))||1;
+$('bars').innerHTML=S.items.map(function(x){return '<div class="bar"><span>'+x[0]+'</span><div><i style="width:'+(x[1]/mx*100)+'%"></i></div><b>'+money(x[1])+'</b></div>'}).join('');
+}
+['pname','labour','elec','pack','deco','waste','sell','target'].forEach(function(i){$(i).addEventListener('input',calc)});
+calc();
+
+function add(t,who){var d=document.createElement('div');d.className='m '+who;d.textContent=t;$('msgs').appendChild(d);$('msgs').scrollTop=1e5}
+function reply(q){q=q.toLowerCase();var big=S.items.slice().sort(function(a,b){return b[1]-a[1]})[0];
+if(/margin|markup/.test(q))return 'Margin is profit as a share of the selling price. Markup is profit as a share of your cost. A '+S.t.toFixed(0)+'% margin needs a '+(S.t/(100-S.t)*100).toFixed(1)+'% markup on cost. Your current margin is '+S.margin.toFixed(1)+'%.';
+if(/recommend|price|charge|sell/.test(q))return 'To earn a '+S.t.toFixed(0)+'% margin on a cost of '+money(S.cost)+', charge about '+money(S.rec)+'. Your current price is '+money(S.sell)+'.';
+if(/loss|losing|profit|why/.test(q))return S.pl<0?'At '+money(S.sell)+' you lose '+money(-S.pl)+' per item because your total cost is '+money(S.cost)+'. Your price is below your cost, so every sale adds to the loss.':'You make '+money(S.pl)+' per item, a margin of '+S.margin.toFixed(1)+'%.';
+if(/biggest|expense|labour|reduce|cut|lower|save/.test(q))return 'Your biggest expense is '+big[0].toLowerCase()+' at '+money(big[1])+', about '+(big[1]/S.cost*100).toFixed(0)+'% of total cost. Try baking several cakes per oven session, prepping ingredients ahead and using one simple signature design.';
+if(/wastage|waste/.test(q))return 'Wastage is the part of your ingredients lost to spills, trimming and mistakes. Adding 3 to 7% to ingredient cost keeps your price honest. Weigh scraps for a week to find your real number.';
+if(/cost|total/.test(q))return 'Your total production cost is '+money(S.cost)+'. See the cost analysis section for the breakdown.';
+return 'I can help with margin vs markup, your recommended price, why you are making a loss, your biggest expense and ways to cut costs. Try one of the suggestions below.'}
+function ask(q){q=q.trim();if(!q)return;add(q,'me');setTimeout(function(){add(reply(q),'bot')},350);$('q').value=''}
+add('Hi, I’m Bake Wise. Ask me anything about costing and pricing for your bakes.','bot');
+['Why am I making a loss?','What should I charge?','Margin vs markup?','How can I cut costs?'].forEach(function(t){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.onclick=function(){ask(t)};$('chips').appendChild(b)});
+$('cform').addEventListener('submit',function(e){e.preventDefault();ask($('q').value)});
+</script>
+</body>
+</html>
