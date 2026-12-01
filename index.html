@@ -270,7 +270,50 @@ if(/wastage|waste/.test(raw))return 'Wastage is the part of your ingredients los
 /* 9. cost breakdown */
 if(/breakdown|cost|total|labour|labor|ingredient|packaging/.test(raw))return 'Your total production cost is '+money(S.cost)+':\n'+S.items.map(function(x){return x[0]+': '+money(x[1])+' ('+(x[1]/S.cost*100).toFixed(0)+'%)'}).join('\n');
 return 'I can calculate your cost, break-even price, profit, margin and markup. Try: "price for 30% margin", "price for 50% markup", "profit if I sell at 700", or "profit on 20 cakes".'}
-function ask(q){q=q.trim();if(!q)return;add(q,'me');setTimeout(function(){add(reply(q),'bot')},350);$('q').value=''}
+
+async function ask(q) {
+  q = q.trim();
+  if (!q) return;
+
+  add(q, 'me');
+  $('q').value = '';
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: q,
+        context: {
+          product: $('pname').value,
+          currency: 'INR',
+          totalCost: S.cost,
+          sellingPrice: S.sell,
+          profitOrLoss: S.pl,
+          margin: S.margin,
+          markup: S.markup,
+          recommendedPrice: S.rec,
+          targetMargin: S.t,
+          costBreakdown: S.items
+        }
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Gemini request failed');
+    }
+
+    add(data.reply, 'bot');
+
+  } catch (error) {
+    add('Gemini connection error: ' + error.message, 'bot');
+  }
+}
+
 add('Hi, I’m Bake Wise. Ask me anything about costing and pricing for your bakes.','bot');
 ['Why am I making a loss?','What should I charge?','Margin vs markup?','How can I cut costs?'].forEach(function(t){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.onclick=function(){ask(t)};$('chips').appendChild(b)});
 $('cform').addEventListener('submit',function(e){e.preventDefault();ask($('q').value)});
